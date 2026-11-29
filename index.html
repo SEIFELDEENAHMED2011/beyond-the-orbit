@@ -216,7 +216,7 @@ function trText(s, lang) {
     if (c.size > 3000) c.clear(); c.set(s, o); return o;
 }
 const MAXLV = 150;
-const VERSION = 'v138';
+const VERSION = 'v140';
 const GOALC = '#8cf0ff';
 const ST_NEW = 0, ST_GROUNDED = 1, ST_REPAIRED = 2, ST_CALM = 3;
 const MAXTIER = 8;
@@ -1218,7 +1218,9 @@ function startGame(canvas, initialRaw, onSave, opts) {
         if (hit('tag')) toggleTag();
         if (hit('bay')) togglePanel('bay');
         if (hit('map') && panel !== 'title' && panel !== 'intro' && panel !== 'nextp' && panel !== 'finale') { panel = panel === 'map' ? null : 'map'; if (panel) ev('map', 1); }
-        if (hit('menu')) { if (panel && panel !== 'menu' && panel !== 'title' && panel !== 'intro' && panel !== 'nextp' && panel !== 'finale') { panel = (backTo && backTo !== panel) ? backTo : null;  } else togglePanel('menu'); }
+        if (k === 'escape' && !panel && !rebind) { persist(); titleSwitch = false; nameBuf = ''; panel = 'title'; stick.id = null; stick.dx = 0; stick.dy = 0; }
+        else if (k === 'escape' && panel === 'title') { /* Esc on the title does nothing */ }
+        else if (hit('menu')) { if (panel && panel !== 'menu' && panel !== 'title' && panel !== 'intro' && panel !== 'nextp' && panel !== 'finale') { panel = (backTo && backTo !== panel) ? backTo : null;  } else togglePanel('menu'); }
         if (hit('shop') && !panel && !earlyGate()) { panel = 'shop'; tab = 'buy'; shopPage = 0; }
         else if (hit('shop') && !panel && earlyGate() && mode === 'space') toast('THE SHOP OPENS AFTER YOUR FIRST HOUSE.');
         if (hit('help')) showHelp();
@@ -1893,7 +1895,7 @@ function startGame(canvas, initialRaw, onSave, opts) {
         s = String(s).toUpperCase();
         if (save.level < MAXLV && s.indexOf('FAR BEACON') >= 0) s = s.replace(/FAR BEACON/g, 'GATE');
         if (save.settings.lang) s = trText(s, save.settings.lang);
-        const sc = size >= 20 ? 3 : size >= 13 ? 2 : 1;
+        const sc = size >= 40 ? 5 : size >= 20 ? 3 : size >= 13 ? 2 : 1;
         let px = Math.round(x);
         if (align === 'center') px -= Math.round(textW(s, sc) / 2); else if (align === 'right') px -= textW(s, sc);
         let py = Math.round(y) - 7 * sc;
@@ -3368,7 +3370,7 @@ function startGame(canvas, initialRaw, onSave, opts) {
     }
     function drawSettings() {
         panelFrame('SETTINGS');
-        text('VERSION ' + VERSION.slice(1) + '  CHAPTER ' + chapter() + '  LEVEL ' + save.level + '  ORBS TAKEN ' + dbgPk.n + (dbgPk.n ? ' (' + Math.round(time - dbgPk.t) + 'S AGO)' : '') + '  ORBS CLOSE ' + shards.filter((q) => Math.hypot(q.x - ship.x, q.y - ship.y) < 120).length, W - 60, 36, 7, '#8ea4cc', 'right');
+        text('CHAPTER ' + chapter() + '  LEVEL ' + save.level + '  ORBS TAKEN ' + dbgPk.n + (dbgPk.n ? ' (' + Math.round(time - dbgPk.t) + 'S AGO)' : '') + '  ORBS CLOSE ' + shards.filter((q) => Math.hypot(q.x - ship.x, q.y - ship.y) < 120).length, W - 60, 36, 7, '#8ea4cc', 'right');
         let y = 44;
         const bw = Math.min(200, W - 30), x = Math.round((W - bw) / 2);
         const rh = Math.max(13, Math.min(27, Math.floor((H - 44 - 8) / (setPg === 0 ? 10 : 11.4))));
@@ -3848,24 +3850,24 @@ function startGame(canvas, initialRaw, onSave, opts) {
     ];
     let introPage = 0;
     function drawTitle() {
-        R(0, 0, W, H, '#050916'); text(VERSION, 6, 12, 8, '#d6e4ff'); if (H > 300) { const ny = Math.round(H * 0.6) - 74; if (!storageOK()) { text('PROGRESS IS NOT SAVED HERE.', W / 2, ny, 8, '#ffd166', 'center'); text('USE SETTINGS > BACKUP BEFORE YOU LEAVE.', W / 2, ny + 10, 8, '#ffd166', 'center'); } else { text('PROGRESS SAVES IN THIS BROWSER ONLY.', W / 2, ny, 8, '#D6E4FF', 'center'); text('USE SETTINGS > BACKUP BEFORE CLEARING DATA.', W / 2, ny + 10, 8, '#D6E4FF', 'center'); } } for (let q = 0; q < 10; q++) { R(0, Math.round(H * 0.5) + q * Math.round(H * 0.05), W, H, 'rgba(16,27,53,0.12)'); }
+        R(0, 0, W, H, '#050916'); if (H > 300) { const ny = Math.round(H * 0.6) - 74; if (!storageOK()) { text('PROGRESS IS NOT SAVED HERE.', W / 2, ny, 8, '#ffd166', 'center'); text('USE SETTINGS > BACKUP BEFORE YOU LEAVE.', W / 2, ny + 10, 8, '#ffd166', 'center'); } else { text('PROGRESS SAVES IN THIS BROWSER ONLY.', W / 2, ny, 8, '#D6E4FF', 'center'); text('USE SETTINGS > BACKUP BEFORE CLEARING DATA.', W / 2, ny + 10, 8, '#D6E4FF', 'center'); } } for (let q = 0; q < 10; q++) { R(0, Math.round(H * 0.5) + q * Math.round(H * 0.05), W, H, 'rgba(16,27,53,0.12)'); }
         for (let i = 0; i < 110; i++) { const sx = Math.round(hash(i, 7) * W), sy = Math.round(hash(i, 13) * H), b = hash(i, 21); R(sx, sy, 1, 1, b > 0.92 ? '#ffffff' : b > 0.6 ? '#7a8cc0' : '#3d4a70'); }
         for (let i = 0; i < 6; i++) { const sx = Math.round(hash(i, 31) * W), sy = Math.round(hash(i, 41) * H * 0.5); if (1) R(sx - 1, sy, 3, 1, '#cfd8ea'); }
         const drift = Math.round(Math.sin(fxT() * 0.4) * 3);
-        const rpx = Math.round(W * 0.14), rpy = Math.round(H * 0.16) + drift;
+        const bigT = W >= 420 && H >= 300; const rpx = Math.round(W * (bigT ? 0.1 : 0.14)), rpy = Math.round(H * 0.16) + drift;
         pxCircle(rpx, rpy, 22, '#c4502e'); pxRing(rpx, rpy, 22, '#5a1e12');
         R(rpx - 16, rpy - 12, 26, 5, '#8a2f1c'); R(rpx - 20, rpy - 2, 34, 5, '#a83c22'); R(rpx - 14, rpy + 8, 24, 4, '#8a2f1c');
-        const gpx = Math.round(W * 0.84), gpy = Math.round(H * 0.14) - drift;
+        const gpx = Math.round(W * (bigT ? 0.89 : 0.84)), gpy = Math.round(H * 0.14) - drift;
         for (let ri = 0; ri < 32; ri++) { const ra = (ri / 32) * TAU; if (Math.sin(ra) > 0) continue; R(Math.round(gpx + Math.cos(ra) * 34) - 2, Math.round(gpy + Math.sin(ra) * 10), 4, 2, '#d8c48a'); }
         pxCircle(gpx, gpy, 17, '#d8b96a'); pxRing(gpx, gpy, 17, '#6a5324');
         R(gpx - 14, gpy - 6, 20, 4, '#b3924a'); R(gpx - 10, gpy + 4, 22, 4, '#c4a456');
         for (let ri = 0; ri < 32; ri++) { const ra = (ri / 32) * TAU; if (Math.sin(ra) <= 0) continue; R(Math.round(gpx + Math.cos(ra) * 34) - 2, Math.round(gpy + Math.sin(ra) * 10), 4, 2, '#e8d49a'); }
-        const ly = Math.round(H * 0.1);
-        text('BEYOND', W / 2 + 2, ly + 2, 32, '#7a4d10', 'center');
-        text('BEYOND', W / 2, ly, 32, '#ffd24a', 'center');
-        text('THE ORBIT', W / 2 + 2, ly + 40, 20, '#164a7a', 'center');
-        text('THE ORBIT', W / 2, ly + 38, 20, '#8fd0ff', 'center');
-        const arcY = (t2) => Math.round(H * 0.36 - Math.sin(t2 * Math.PI) * H * 0.07);
+        const ly = Math.round(H * (bigT ? 0.145 : 0.1)), tsz = bigT ? 45 : 32, osz = bigT ? 45 : 20, og = bigT ? 42 : 38;
+        text('BEYOND', W / 2 + 2, ly + 2, tsz, '#7a4d10', 'center');
+        text('BEYOND', W / 2, ly, tsz, '#ffd24a', 'center');
+        text('THE ORBIT', W / 2 + 2, ly + og + 2, osz, '#164a7a', 'center');
+        text('THE ORBIT', W / 2, ly + og, osz, '#8fd0ff', 'center');
+        const arcY = (t2) => Math.round(H * (bigT ? 0.41 : 0.36) - Math.sin(t2 * Math.PI) * H * 0.07);
         for (let t2 = -0.12; t2 <= 1.12; t2 += 0.016) { const dx2 = Math.round(t2 * W) - 1, dy2 = arcY(t2) - 1, nyT = Math.round(H * 0.6) - 74; if (H > 300 && Math.abs(dx2 - W / 2) < 146 && dy2 > nyT - 14 && dy2 < nyT + 24) continue; R(dx2, dy2, 2, 2, '#2c4a9a'); }
         const tt = ((time * 0.055) % 1.34) - 0.17;
         if (tt > -0.15 && tt < 1.15) { const sx = Math.round(tt * W), sy = arcY(tt) - 5, d2 = arcY(tt + 0.01) - arcY(tt - 0.01); drawShip(sx, sy, Math.atan2(d2, W * 0.02), 0.55 + 0.2 * Math.sin(fxT() * 9), false, 1); }
